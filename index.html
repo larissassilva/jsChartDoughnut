@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gráfico Doughnut - Dados Aleatórios</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f4f6f9;
+        }
+
+        .chart-container {
+            width: 100%;
+            max-width: 500px;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="chart-container">
+        <canvas id="meuGrafico"></canvas>
+    </div>
+
+    <script>
+        // ====================================================================
+        // 1. GERAÇÃO DOS 100 DADOS ALEATÓRIOS (ESTRUTURA JSON)
+        // ====================================================================
+
+        /**
+         * Função para gerar um array de objetos (formato JSON) com 100 registros.
+         * Cada registro possui um 'id' sequencial e um campo 'avancai' randomizado.
+         */
+        function gerarDados(quantidade) {
+            const listaDados = [];
+
+            for (let i = 1; i <= quantidade; i++) {
+                // Math.random() gera um número entre 0 e 1.
+                // Se for maior ou igual a 0.5, recebe "sim", caso contrário, "não".
+                const respostaAleatoria = Math.random() >= 0.5 ? "sim" : "não";
+
+                listaDados.push({
+                    id: i,
+                    avancai: respostaAleatoria
+                });
+            }
+
+            return listaDados;
+        }
+
+        // Gerando os 100 registros
+        const dadosJson = gerarDados(100);
+
+        // Exibe o JSON gerado no console do navegador (pressione F12 para ver)
+        console.log("JSON Gerado com 100 itens:", JSON.stringify(dadosJson, null, 2));
+
+
+        // ====================================================================
+        // 2. PROCESSAMENTO DOS DADOS PARA O GRÁFICO
+        // ====================================================================
+
+        // Contabilizando quantas vezes "sim" e "não" aparecem na nossa lista.
+        // Usamos o método .reduce() para percorrer o array e somar as ocorrências.
+        const contagem = dadosJson.reduce((acumulador, item) => {
+            if (item.avancai === "sim") {
+                acumulador.sim += 1;
+            } else {
+                acumulador.nao += 1;
+            }
+            return acumulador;
+        }, { sim: 0, nao: 0 }); // Valores iniciais do contador
+
+        console.log("Total Sim:", contagem.sim, "| Total Não:", contagem.nao);
+
+
+        // ====================================================================
+        // 3. CONFIGURAÇÃO E CRIAÇÃO DO GRÁFICO DOUGHNUT (CHART.JS)
+        // ====================================================================
+
+        // Captura o contexto 2D do elemento <canvas> no HTML
+        const ctx = document.getElementById('meuGrafico').getContext('2d');
+
+        // Instancia o novo gráfico passando o contexto e as configurações
+        const meuGrafico = new Chart(ctx, {
+            // Define o tipo de gráfico como Rosca (Doughnut)
+            type: 'doughnut',
+
+            // Dados que alimentarão o gráfico
+            data: {
+                labels: ['Avançai: Sim', 'Avançai: Não'],
+                datasets: [{
+                    label: 'Quantidade de Respostas',
+                    // Os dados são extraídos da nossa contagem anterior
+                    data: [contagem.sim, contagem.nao],
+                    // Cores de fundo para cada fatia (Verde para Sim, Vermelho para Não)
+                    backgroundColor: [
+                        'rgba(46, 204, 113, 0.8)',
+                        'rgba(231, 76, 60, 0.8)'
+                    ],
+                    // Cores da borda de cada fatia
+                    borderColor: [
+                        'rgba(46, 204, 113, 1)',
+                        'rgba(231, 76, 60, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+
+            // Opções visuais e de interatividade do gráfico
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom', // Posiciona a legenda abaixo do gráfico
+                        labels: {
+                            font: {
+                                size: 14
+                            }
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Distribuição de Respostas (100 Dados Aleatórios)',
+                        font: {
+                            size: 16
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
